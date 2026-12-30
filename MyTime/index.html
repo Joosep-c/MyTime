@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MyTime – kalenteri</title>
+<meta name="description" content="Oma kalenteri työvuoroille, tapaamisille ja vapaa-ajalle. Jaa viikko tai kuukausi kaverille ja päätä itse, mitä hän näkee.">
+<meta name="theme-color" content="#343434">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MyTime">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="tablet">
+<header style="padding-top:max(26px,env(safe-area-inset-top))">
+  <div class="wrap">
+    <div class="top"><h1>MyTime</h1><div class="hdr-r"><span id="who"></span><button class="signout" id="signout" hidden>Kirjaudu ulos</button></div></div>
+    <nav id="tabs" aria-label="Näkymät"></nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <div id="note" role="status"></div>
+
+    <section id="auth" aria-labelledby="authh">
+      <h2 id="authh">Kirjaudu</h2>
+      <p>Kalenterisi tallentuu tilillesi, ja voit käyttää sitä puhelimella ja tietokoneella.</p>
+      <button class="pri wide" id="google">Jatka Google-tilillä</button>
+      <div class="or">tai sähköpostilla</div>
+      <form id="authf">
+        <label id="namel" hidden>Nimesi (näkyy kavereille)<input name="name" autocomplete="name" maxlength="60"></label>
+        <label>Sähköposti<input name="email" type="email" autocomplete="email" required></label>
+        <label>Salasana<input name="pw" type="password" autocomplete="current-password" minlength="6" required></label>
+        <p class="hint warn" id="autherr"></p>
+        <button class="pri wide" id="authsubmit">Kirjaudu</button>
+        <button type="button" class="link" id="authmode">Uusi käyttäjä? Luo tili</button>
+        <button type="button" class="link" id="forgot">Unohditko salasanan?</button>
+      </form>
+    </section>
+
+    <div id="app"><div id="view"><p class="mut">Ladataan kalenteria…</p></div></div>
+  </div>
+</main>
+</div>
+<div id="modal" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

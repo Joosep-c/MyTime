@@ -1,0 +1,15 @@
+{
+  "name": "MyTime – kalenteri",
+  "short_name": "MyTime",
+  "description": "Oma kalenteri, jonka voi jakaa kavereille niin, että he näkevät vain sen mitä sallit.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#343434",
+  "theme_color": "#343434",
+  "lang": "fi",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,54 @@
+rules_version = '2';
+
+// MyTime – tietokannan säännöt. Nämä pitävät huolen siitä, että
+// - omat merkinnät ja muistiinpanot näkee ja muokkaa vain omistaja,
+// - jaon näkee vain sen tekijä ja se kaveri, jolle se on tehty,
+// - kaveri ei voi muokata toisen kalenteria eikä jakoja, vain lähettää ehdotuksia,
+// - ehdotuksen voi hyväksyä tai hylätä vain se, jolle se on lähetetty.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function uid() { return request.auth.uid; }
+
+    // Omat merkinnät ja muistiinpanot: users/{uid}/events/..., users/{uid}/meta/notes
+    match /users/{owner}/{document=**} {
+      allow read, write: if signedIn() && uid() == owner;
+    }
+
+    // Hakemisto: sähköposti -> käyttäjä. Vain tarkka haku osoitteella, ei listausta.
+    match /people/{email} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create, update: if signedIn()
+        && request.auth.token.email_verified == true
+        && email == request.auth.token.email.lower()
+        && request.resource.data.uid == uid();
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+
+    // Jaot: yksi dokumentti per jakso ja kaveri.
+    match /shares/{shareId} {
+      allow read: if signedIn() && (resource.data.owner == uid() || resource.data.rc == uid());
+      allow create: if signedIn() && request.resource.data.owner == uid() && request.resource.data.rc != uid();
+      allow update: if signedIn() && resource.data.owner == uid()
+        && request.resource.data.owner == uid() && request.resource.data.rc == resource.data.rc;
+      allow delete: if signedIn() && resource.data.owner == uid();
+    }
+
+    // Ehdotukset: vain kaveri, jolle on jaettu jakso, voi ehdottaa sen omistajalle.
+    match /proposals/{pid} {
+      allow read: if signedIn() && (resource.data.from == uid() || resource.data.to == uid());
+      allow create: if signedIn()
+        && request.resource.data.from == uid()
+        && request.resource.data.status == 'wait'
+        && exists(/databases/$(database)/documents/shares/$(request.resource.data.share))
+        && get(/databases/$(database)/documents/shares/$(request.resource.data.share)).data.rc == uid()
+        && get(/databases/$(database)/documents/shares/$(request.resource.data.share)).data.owner == request.resource.data.to;
+      allow update: if signedIn() && resource.data.to == uid()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['ok', 'no'];
+      allow delete: if signedIn() && resource.data.from == uid() && resource.data.status == 'wait';
+    }
+  }
+}
